@@ -9,7 +9,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#121030" : "#F4F4FA");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0D1117" : "#F4F4FA");
     try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch { /* ignore */ }
   }, [dark]);
 

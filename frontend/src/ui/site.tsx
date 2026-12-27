@@ -21,7 +21,7 @@ function Wordmark({ section }: { section?: string }) {
 
 export function SiteHeader({ section, links = [], children }: { section?: string; links?: { href: string; label: string }[]; children: ReactNode }) {
   return (
-    <header className="sticky top-0 z-20 border-b border-ink/20 bg-paper">
+    <header className="sticky top-0 z-20 border-b border-ink/15 bg-paper">
       <nav aria-label="Primary" className="mx-auto flex h-16 max-w-7xl items-center gap-8 px-4 sm:px-6">
         <Wordmark section={section} />
         <div className="hidden items-center gap-6 font-medium text-slate md:flex">

@@ -146,7 +146,7 @@ export function Footer() {
             <p className="mb-6 mt-4 text-lg text-slate">Linux and macOS. For Windows, use the <Link to="/docs/overview" className="link">PowerShell command</Link>.</p>
             <CodeBlock code={INSTALL} label="bash" prompt />
           </div>
-          <nav aria-label="Footer" className="grid grid-cols-2 border-t-2 border-ink lg:grid-cols-1 lg:border-l-2 lg:border-t-0">
+          <nav aria-label="Footer" className="grid grid-cols-2 border-t-2 border-line lg:grid-cols-1 lg:border-l-2 lg:border-t-0">
             {FOOTER_LINKS.map((link) => (
               <Go key={link.label} href={link.href} className="flex items-center border-b border-ink/20 px-6 py-4 font-display text-xl text-ink transition-colors hover:bg-snow hover:text-accent">{link.label}</Go>
             ))}

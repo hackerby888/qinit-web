@@ -4,7 +4,7 @@
 @tailwind utilities;
 
 /* ---- theme tokens (RGB channels; flipped by the .dark class) ----
-   One drawing, two prints: light is a whiteprint (violet lines on pale paper), dark is a blueprint. */
+   Light is a whiteprint, violet lines on pale paper. Dark uses the editor's own surfaces (ui/tokens.ts). */
 :root {
   color-scheme: light;
   --paper: 244 244 250; /* #F4F4FA canvas */
@@ -15,17 +15,21 @@
   --faint: 113 108 144; /* #716C90 tertiary */
   --accent: 91 63 230;  /* #5B3FE6 brand violet: actions, links, leader lines */
   --signal: 14 116 144; /* #0E7490 a call in progress, nothing else */
+  --line: 27 20 64;     /* #1B1440 outline of a sheet */
+  --fill: 91 63 230;    /* #5B3FE6 solid buttons, under white text */
 }
 .dark {
   color-scheme: dark;
-  --paper: 18 16 48;     /* #121030 */
-  --card: 27 24 68;      /* #1B1844 */
-  --snow: 38 34 85;      /* #262255 */
-  --ink: 236 235 250;    /* #ECEBFA */
-  --slate: 169 165 208;  /* #A9A5D0 */
-  --faint: 137 131 184;  /* #8983B8 */
-  --accent: 167 139 250; /* #A78BFA the CLI's accent */
+  --paper: 13 17 23;     /* #0D1117 */
+  --card: 22 27 34;      /* #161B22 */
+  --snow: 33 38 45;      /* #21262D */
+  --ink: 230 237 243;    /* #E6EDF3 */
+  --slate: 157 167 179;  /* #9DA7B3 */
+  --faint: 125 133 144;  /* #7D8590 */
+  --accent: 168 150 255; /* #A896FF */
   --signal: 34 211 238;  /* #22D3EE */
+  --line: 61 68 77;      /* #3D444D */
+  --fill: 107 82 240;    /* #6B52F0 */
 }
 html { scroll-behavior: smooth; }
 body {
@@ -39,7 +43,7 @@ body {
 
 @layer components {
   /* line style carries meaning: solid is what you write, dashed is what qinit generates */
-  .sheet { @apply border-2 border-ink bg-card; }
+  .sheet { @apply border-2 border-line bg-card; }
   .sheet-made { @apply border border-dashed border-accent bg-card; }
 
   /* dark code surface: terminal, code blocks, the IDE window */
@@ -48,8 +52,8 @@ body {
   .btn-ghost, .btn-primary {
     @apply inline-flex items-center justify-center gap-2 border px-5 py-2.5 text-[15px] font-medium transition-colors;
   }
-  .btn-ghost { @apply border-ink/30 text-ink hover:border-ink hover:bg-snow; }
-  .btn-primary { @apply border-accent bg-accent text-paper hover:border-ink hover:bg-ink; }
+  .btn-ghost { @apply border-ink/20 text-ink hover:border-ink/50 hover:bg-snow; }
+  .btn-primary { @apply border-fill bg-fill text-white hover:border-fill/85 hover:bg-fill/85; }
 
   .link { @apply text-ink underline underline-offset-4 transition-colors hover:text-accent; }
 }
@@ -72,15 +76,15 @@ textarea::placeholder {
 }
 
 /* ---- syntax highlight: the CLI's violet/cyan palette, for the dark code surfaces ---- */
-.hljs { color: #ECEBFA; background: transparent; }
+.hljs { color: #E6EDF3; background: transparent; }
 .hljs-comment, .hljs-quote { color: #8580AD; font-style: italic; }
 .hljs-keyword, .hljs-literal, .hljs-built_in, .hljs-name, .hljs-selector-tag { color: #C4B5FD; }
 .hljs-string, .hljs-attr, .hljs-symbol, .hljs-bullet, .hljs-addition { color: #86EFAC; }
 .hljs-number { color: #FFB347; }
 .hljs-title, .hljs-title.function_, .hljs-section, .hljs-type { color: #67E8F9; }
 .hljs-variable, .hljs-template-variable, .hljs-params { color: #FCD34D; }
-.hljs-meta, .hljs-meta .hljs-keyword { color: #A09CC8; }
-.hljs-punctuation, .hljs-operator { color: #A09CC8; }
+.hljs-meta, .hljs-meta .hljs-keyword { color: #9DA7B3; }
+.hljs-punctuation, .hljs-operator { color: #9DA7B3; }
 
 /* the contract drawing's code follows the theme: keywords in the brand violet, the rest in ink */
 .drawing-code .hljs, .drawing-code [class*="hljs-"] { color: rgb(var(--ink)); }

@@ -15,10 +15,12 @@ export default {
         faint: v("faint"), // tertiary / captions
         accent: v("accent"), // brand violet: actions, links, leader lines
         signal: v("signal"), // a call in progress on the contract drawing
+        line: v("line"), // outline of a sheet
+        fill: v("fill"), // solid buttons, under white text
         // constant tokens for the code surfaces, dark in both themes
-        ink2: "#0F0D28", // the surface
-        bone: "#ECEBFA", // primary text
-        mist: "#A09CC8", // secondary text
+        ink2: "#161B22", // the surface
+        bone: "#E6EDF3", // primary text
+        mist: "#9DA7B3", // secondary text
         green: "#3FB950", // "ok" status, as in the CLI
         grape: "#A78BFA", // brand (the CLI's accent)
       },
