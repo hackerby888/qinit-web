@@ -213,6 +213,7 @@ export const QPI_API: Method[] = [
   { label: "originator", insert: "originator()", detail: "id — the root initiator of the call chain" },
   { label: "invocationReward", insert: "invocationReward()", detail: "sint64 — Qu sent with the invocation" },
   { label: "transfer", insert: "transfer(${1:destination}, ${2:amount})", detail: "sint64 — send Qu; returns remaining", proc: true },
+  { label: "payDividend", insert: "payDividend(${1:destination}, ${2:amount}, ${3:asset})", detail: "sint64 — send Qu as a dividend of an asset; returns remaining", proc: true },
   { label: "burn", insert: "burn(${1:amount})", detail: "sint64 — destroy Qu", proc: true },
   { label: "getEntity", insert: "getEntity(${1:id}, ${2:entity})", detail: "bit — spectrum balance lookup" },
   { label: "issueAsset", insert: "issueAsset(${1:name}, ${2:issuer}, ${3:decimals}, ${4:numberOfShares}, ${5:unitOfMeasurement})", detail: "sint64 — mint an asset", proc: true },
