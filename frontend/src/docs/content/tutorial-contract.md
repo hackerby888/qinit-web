@@ -73,7 +73,11 @@ struct Crowdfund : public ContractBase
             return;
         }
         state.get().contributions.get(qpi.invocator(), locals.given);
-        state.mut().contributions.set(qpi.invocator(), locals.given + qpi.invocationReward());
+        if (state.mut().contributions.set(qpi.invocator(), locals.given + qpi.invocationReward()) == NULL_INDEX)
+        {
+            qpi.transfer(qpi.invocator(), qpi.invocationReward());   // the list is full
+            return;
+        }
         state.mut().raised += qpi.invocationReward();
         output.success = 1;
     }
@@ -127,7 +131,9 @@ Four things carry the app:
 - **QU arrives with the call.** `qpi.invocationReward()` is what the caller sent, and `qpi.transfer` sends QU out.
 - **`qpi.invocator()` is the caller.** Comparing it with `owner` is all the access control `Withdraw` needs.
 - **No local variables.** A procedure that needs scratch space declares a `_locals` struct and uses `locals`.
-- **Nothing reverts.** A refused call returns early, and `success` stays 0.
+- **Nothing reverts.** A refused call returns early, and `success` stays 0. `Contribute` sends the QU back itself, both when the campaign is closed and when the list has no room left.
+
+> This contract is kept short for the tutorial. Don't use it with real QU as it is: a campaign nobody funds blocks the next one, QU sent with `Open`, `Withdraw` or `Refund` is kept, and a contribution of 0 QU takes a place in the list.
 
 ```bash
 qinit build
@@ -137,8 +143,8 @@ qinit build
 [built ✓ (TypeScript)]
 ╭───────────────────────────────────────────────────────────────────────╮
 │ wasm /home/you/crowdfund/dist/contracts/Crowdfund.wasm                │
-│ size 6773 bytes                                                       │
-│ k12  c1af13f9f8e14b3e33fc5e1f415171cf3a6f2d0564eccdcb02aa84f39d84d7b4 │
+│ size 6812 bytes                                                       │
+│ k12  777ac2dc1ef5d6bfa256e77886558196f95054f0d02b5f27d62cf08ca014ea56 │
 ╰───────────────────────────────────────────────────────────────────────╯
 ```
 

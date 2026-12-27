@@ -176,7 +176,11 @@ struct Crowdfund : public ContractBase
             return;
         }
         state.get().contributions.get(qpi.invocator(), locals.given);
-        state.mut().contributions.set(qpi.invocator(), locals.given + qpi.invocationReward());
+        if (state.mut().contributions.set(qpi.invocator(), locals.given + qpi.invocationReward()) == NULL_INDEX)
+        {
+            qpi.transfer(qpi.invocator(), qpi.invocationReward());   // the list is full
+            return;
+        }
         state.mut().raised += qpi.invocationReward();
         output.success = 1;
     }
