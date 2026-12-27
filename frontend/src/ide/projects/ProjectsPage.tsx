@@ -1,5 +1,5 @@
-// The projects home screen shown at /ide. Lists the user's contract projects as a ruled index (open, rename,
-// duplicate, export, delete) plus create-new and import. Opening one routes to the editor at /ide/p/:id.
+// The projects home screen shown at /ide. Lists the user's contract projects (open, rename, duplicate,
+// export, delete) plus create-new and import. Opening one routes to the editor at /ide/p/:id.
 // All storage goes through the async ProjectStore. The page is always dark, like the editor and the modals.
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -298,7 +298,7 @@ export default function Projects() {
 
   return (
     <div className="dark min-h-screen bg-paper text-slate">
-      <style dangerouslySetInnerHTML={{ __html: `*{scrollbar-width:thin;scrollbar-color:${color.hair2} #121030}` }} />
+      <style dangerouslySetInnerHTML={{ __html: `*{scrollbar-width:thin;scrollbar-color:${color.hair2} #0D1117}` }} />
       <Toasts />
       {confirm && <ConfirmModal message={confirm.message} onYes={() => { setConfirm(null); confirm.onYes(); }} onCancel={() => setConfirm(null)} />}
       <OfflineBanner />
@@ -316,9 +316,7 @@ export default function Projects() {
       )}
 
       <SiteHeader section="ide">
-        <Link to="/docs" className="mr-2 font-medium transition-colors hover:text-ink">Docs</Link>
-        <input ref={fileRef} type="file" accept=".json,application/json" onChange={onImport} className="hidden" />
-        <button type="button" onClick={() => fileRef.current?.click()} title="Import a .qinit.json project" className="btn-ghost px-4 py-1.5">Import</button>
+        <Link to="/docs" className="font-medium transition-colors hover:text-ink">Docs</Link>
         {me ? (
           <>
             {me.avatar && <img src={me.avatar} alt="" referrerPolicy="no-referrer" className="h-6 w-6 rounded-full" />}
@@ -330,58 +328,69 @@ export default function Projects() {
         ) : null}
       </SiteHeader>
 
-      <main className="mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 lg:pt-14">
-        <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+      <main className="mx-auto grid max-w-7xl gap-x-16 gap-y-10 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:pt-16">
+        <div className="lg:sticky lg:top-32 lg:self-start">
           <h1 className="font-display text-5xl font-semibold leading-none text-ink">Projects</h1>
-          <span>{metas ? `${count}, ${whereStored}` : count}</span>
+          <p className="mt-4 text-[17px] leading-relaxed">{metas ? `${count}, ${whereStored}.` : `${count}…`} A new one starts with a Counter contract and a TypeScript test.</p>
+          <div className="mt-6 flex items-center gap-2.5">
+            <button type="button" onClick={() => void create("standard")} title="New project — Counter contract + TS test" className="btn-primary px-4 py-2">
+              <Plus className="-ml-1 h-[18px] w-[18px]" strokeWidth={2} />
+              New project
+            </button>
+            <input ref={fileRef} type="file" accept=".json,application/json" onChange={onImport} className="hidden" />
+            <button type="button" onClick={() => fileRef.current?.click()} title="Import a .qinit.json project" className="btn-ghost px-4 py-2">Import</button>
+            {/* hidden until hovered: opacity keeps it hoverable and clickable */}
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={() => void create("dev")}
+              title="Dev playground — seed every example contract (Adder, Bank, Token, Proxy, Shares, Equity…)"
+              className="px-3 py-2 text-[15px] font-medium text-accent opacity-0 transition-opacity hover:opacity-100"
+            >
+              dev
+            </button>
+          </div>
         </div>
 
-        {authErr && <div role="alert" className="mb-5 border border-[#f85149] px-4 py-2.5 text-[#ff8a84]">Sign-in failed: {authErr}</div>}
+        <div className="min-w-0">
+          {authErr && <div role="alert" className="mb-5 border border-[#f85149]/60 bg-[#f85149]/10 px-4 py-2.5 text-[#ff8a84]">Sign-in failed: {authErr}</div>}
 
-        {loadErr && (
-          <div role="alert" className="mb-5 flex items-center gap-4 border border-[#f85149] px-4 py-2.5 text-[#ff8a84]">
-            <span className="flex-1">Couldn't load your projects: {loadErr}</span>
-            <button type="button" onClick={() => void reload()} className="btn-ghost px-4 py-1.5">Try again</button>
-          </div>
-        )}
-
-        <NewProjectRow onStandard={() => void create("standard")} onDev={() => void create("dev")} />
-
-        {metas && metas.length > 0 && (
-          <div className="sheet mt-5">
-            <div aria-hidden="true" className={`hidden gap-x-5 border-b border-ink/20 px-5 py-2.5 text-[15px] md:grid ${PROJECT_COLUMNS}`}>
-              <span>Name</span>
-              <span>Files</span>
-              <span>Last edited</span>
+          {loadErr && (
+            <div role="alert" className="mb-5 flex items-center gap-4 border border-[#f85149]/60 bg-[#f85149]/10 px-4 py-2.5 text-[#ff8a84]">
+              <span className="flex-1">Couldn't load your projects: {loadErr}</span>
+              <button type="button" onClick={() => void reload()} className="btn-ghost px-4 py-1.5">Try again</button>
             </div>
-            <ul className="divide-y divide-ink/20">
+          )}
+
+          {metas && metas.length > 0 && (
+            <ul className="divide-y divide-ink/10 border border-ink/10 bg-card">
               {metas.map((m) => (
-                <li key={m.id} className={`grid gap-x-5 gap-y-3 px-5 py-3.5 md:items-center ${PROJECT_COLUMNS}`}>
-                  {renaming === m.id ? (
-                    <input
-                      autoFocus
-                      aria-label="Project name"
-                      value={draft}
-                      onChange={(e) => setDraft(e.target.value)}
-                      onBlur={() => commitRename(m.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          void commitRename(m.id);
-                        }
-                        if (e.key === "Escape") {
-                          setRenaming(null);
-                        }
-                      }}
-                      className="-ml-2 min-w-0 border border-accent bg-paper px-2 py-0.5 font-display text-xl font-semibold text-ink outline-none"
-                    />
-                  ) : (
-                    <span onDoubleClick={() => startRename(m)} title={m.name} className="truncate font-display text-xl font-semibold text-ink">{m.name}</span>
-                  )}
-                  <span className="hidden tabular-nums md:block">{m.fileCount}</span>
-                  <span className="hidden md:block">{rel(m.updatedAt)}</span>
-                  <span className="-mt-2 text-[15px] md:hidden">{m.fileCount} {m.fileCount === 1 ? "file" : "files"}, edited {rel(m.updatedAt)}</span>
-                  <div className="flex items-center gap-1.5 md:justify-end">
-                    <button type="button" onClick={() => void open(m.id)} title="Open in the editor" className="btn-ghost mr-1.5 px-5 py-1.5">Open</button>
+                <li key={m.id} className="group flex flex-col gap-x-5 gap-y-3 px-5 py-4 transition-colors hover:bg-snow/60 sm:flex-row sm:items-center">
+                  <div className="min-w-0 flex-1">
+                    {renaming === m.id ? (
+                      <input
+                        autoFocus
+                        aria-label="Project name"
+                        value={draft}
+                        onChange={(e) => setDraft(e.target.value)}
+                        onBlur={() => commitRename(m.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            void commitRename(m.id);
+                          }
+                          if (e.key === "Escape") {
+                            setRenaming(null);
+                          }
+                        }}
+                        className="-ml-[9px] -mt-px block h-[30px] w-full border border-accent bg-paper px-2 font-display text-xl font-semibold text-ink outline-none"
+                      />
+                    ) : (
+                      <div onDoubleClick={() => startRename(m)} title={m.name} className="truncate font-display text-xl font-semibold text-ink">{m.name}</div>
+                    )}
+                    <div className="mt-0.5 text-[15px]">{m.fileCount} {m.fileCount === 1 ? "file" : "files"}, edited {rel(m.updatedAt)}</div>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button type="button" onClick={() => void open(m.id)} title="Open in the editor" className="btn-ghost mr-2 px-5 py-1.5">Open</button>
                     <IconButton icon={Pencil} label="Rename" onClick={() => startRename(m)} />
                     <IconButton icon={Copy} label="Duplicate" onClick={() => void duplicate(m.id)} />
                     <IconButton icon={Download} label="Export to .json" onClick={() => void exportOne(m.id)} />
@@ -390,18 +399,19 @@ export default function Projects() {
                 </li>
               ))}
             </ul>
-          </div>
-        )}
+          )}
 
-        {metas && metas.length === 0 && (
-          <p className="mt-6 text-lg">No projects yet. Start with <span className="text-ink">New project</span>, or <span className="text-ink">Import</span> a .qinit.json file.</p>
-        )}
+          {metas && metas.length === 0 && (
+            <div className="border border-ink/10 bg-card px-6 py-16 text-center">
+              <h2 className="font-display text-2xl font-semibold text-ink">No projects yet</h2>
+              <p className="mx-auto mt-2 max-w-sm text-[17px] leading-relaxed">Start with New project, or import a .qinit.json file.</p>
+            </div>
+          )}
+        </div>
       </main>
     </div>
   );
 }
-
-const PROJECT_COLUMNS = "md:grid-cols-[minmax(0,1fr)_90px_130px_260px]";
 
 function IconButton({ icon: Icon, label, danger, onClick }: { icon: LucideIcon; label: string; danger?: boolean; onClick: () => void }) {
   return (
@@ -410,37 +420,10 @@ function IconButton({ icon: Icon, label, danger, onClick }: { icon: LucideIcon; 
       onClick={onClick}
       title={label}
       aria-label={label}
-      className={`grid h-9 w-9 place-items-center border border-transparent transition-colors ${danger ? "hover:border-[#f85149] hover:text-[#ff8a84]" : "hover:border-ink/40 hover:text-ink"}`}
+      className={`grid h-9 w-9 place-items-center border border-transparent text-faint transition-colors focus-visible:text-ink group-hover:text-slate ${danger ? "hover:!text-[#ff8a84]" : "hover:!text-ink"}`}
     >
       <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} />
     </button>
-  );
-}
-
-// The row that starts a project; dashed, because qinit writes the files. The main face creates the standard
-// project (Counter + TS test); the "dev" region at its right end seeds the full example playground.
-function NewProjectRow({ onStandard, onDev }: { onStandard: () => void; onDev: () => void }) {
-  return (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={onStandard}
-        title="New project — Counter contract + TS test"
-        className="sheet-made flex w-full items-center gap-4 px-5 py-5 text-left transition-colors hover:bg-snow"
-      >
-        <Plus className="h-6 w-6 shrink-0 text-accent" strokeWidth={1.7} />
-        <span className="font-display text-xl font-semibold text-ink">New project</span>
-        <span className="hidden sm:inline">Counter contract and a TypeScript test</span>
-      </button>
-      {/* hidden until its corner is hovered: opacity keeps it hoverable and clickable */}
-      <div
-        onClick={onDev}
-        title="Dev playground — seed every example contract (Adder, Bank, Token, Proxy, Shares, Equity…)"
-        className="absolute bottom-1.5 right-1.5 cursor-pointer bg-accent px-3 py-1 text-[15px] font-medium text-paper opacity-0 transition-opacity hover:opacity-100"
-      >
-        dev
-      </div>
-    </div>
   );
 }
 
