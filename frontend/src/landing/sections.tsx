@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { CodeBlock } from "../docs/CodeBlock";
 import { ThemeToggle } from "../docs/ThemeToggle";
@@ -6,7 +6,7 @@ import { GitHubLink, Go, REPO, SiteHeader } from "../ui/site";
 import { ContractDrawing } from "./ContractDrawing";
 import { IdeWindow } from "./IdeWindow";
 import { Terminal } from "./Terminal";
-import { CLI, FEATURES, FOOTER_LINKS, IDE, IDE_URL, INSTALL, NAV, PATH } from "./content";
+import { CLI, FEATURES, FOOTER_LINKS, IDE, IDE_URL, INSTALL, NAV, PATH, osOf, type Os } from "./content";
 
 function Section({ id, children }: { id?: string; children: ReactNode }) {
   return (
@@ -135,6 +135,30 @@ export function Path() {
   );
 }
 
+// Opens on the visitor's own system.
+function InstallCommand() {
+  const [os, setOs] = useState<Os>(() => osOf(navigator.userAgent));
+  const { shell, command } = INSTALL[os];
+  return (
+    <>
+      <div role="group" aria-label="Operating system" className="mb-4 mt-5 flex gap-6">
+        {(Object.keys(INSTALL) as Os[]).map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={name === os}
+            onClick={() => setOs(name)}
+            className={`border-b-2 py-1 text-lg transition-colors ${name === os ? "border-accent text-ink" : "border-transparent text-slate hover:text-ink"}`}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <CodeBlock key={os} code={command} label={shell} prompt={os !== "Windows"} />
+    </>
+  );
+}
+
 // The drawing's title block: what it is, how to get it, where the rest lives.
 export function Footer() {
   return (
@@ -143,8 +167,7 @@ export function Footer() {
         <div className="sheet grid lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="min-w-0 p-6 sm:p-10">
             <Heading>Install qinit.</Heading>
-            <p className="mb-6 mt-4 text-lg text-slate">Linux and macOS. For Windows, use the <Link to="/docs/overview" className="link">PowerShell command</Link>.</p>
-            <CodeBlock code={INSTALL} label="bash" prompt />
+            <InstallCommand />
           </div>
           <nav aria-label="Footer" className="grid grid-cols-2 border-t-2 border-line lg:grid-cols-1 lg:border-l-2 lg:border-t-0">
             {FOOTER_LINKS.map((link) => (

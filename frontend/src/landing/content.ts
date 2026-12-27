@@ -18,8 +18,24 @@ export const FOOTER_LINKS: { href: string; label: string }[] = [
   { href: `${REPO}/releases`, label: "Releases" },
 ];
 
-// the Linux and macOS line from docs/content/overview.md
-export const INSTALL = "curl -fsSL https://raw.githubusercontent.com/hackerby888/qinit/main/install.sh | sh";
+// the install lines from docs/content/overview.md
+const SH_INSTALL = "curl -fsSL https://raw.githubusercontent.com/hackerby888/qinit/main/install.sh | sh";
+const PS_INSTALL = "irm https://raw.githubusercontent.com/hackerby888/qinit/main/install.ps1 | iex";
+
+export const INSTALL = {
+  Linux: { shell: "bash", command: SH_INSTALL },
+  macOS: { shell: "zsh", command: SH_INSTALL },
+  Windows: { shell: "powershell", command: PS_INSTALL },
+};
+export type Os = keyof typeof INSTALL;
+
+// a phone gets the nearest system; every other one stays a click away.
+export function osOf(userAgent: string): Os {
+  if (/Windows/i.test(userAgent)) {
+    return "Windows";
+  }
+  return /Mac|iPhone|iPad/i.test(userAgent) ? "macOS" : "Linux";
+}
 
 export const CLI = {
   title: "Build it from your terminal.",
