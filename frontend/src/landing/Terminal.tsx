@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { Window } from "./illustrations";
+import { useEffect, useRef, useState } from "react";
+import { Window } from "../ui/site";
 
-// Hero terminal that types the qinit loop: scaffold, deploy, call. Every echoed line is one the CLI prints
-// (see docs/content/quickstart.md). Honors prefers-reduced-motion by rendering the whole transcript at once.
+// Types the qinit loop once, when it scrolls into view: scaffold, deploy, call. Every echoed line is one the CLI
+// prints (see docs/content/quickstart.md). With reduced motion the whole transcript is there from the start.
 type Line = { prompt?: boolean; text: string; tone?: "ok" | "dim" };
 
 const LINES: Line[] = [
@@ -34,6 +34,7 @@ export function Terminal({ className = "" }: { className?: string }) {
   const [done, setDone] = useState(0); // fully rendered line count
   const [partial, setPartial] = useState<string | null>(null); // chars typed for line[done]
   const [reduce, setReduce] = useState(false);
+  const body = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
@@ -48,7 +49,7 @@ export function Terminal({ className = "" }: { className?: string }) {
 
     const run = (i: number) => {
       if (!alive) return;
-      if (i >= LINES.length) { at(3200, () => { setDone(0); setPartial(null); run(0); }); return; }
+      if (i >= LINES.length) return;
       const line = LINES[i];
       if (line.prompt) {
         let c = 0;
@@ -65,17 +66,22 @@ export function Terminal({ className = "" }: { className?: string }) {
       }
     };
 
-    setDone(0); setPartial(null);
-    at(500, () => run(0));
-    return () => { alive = false; clearTimeout(timer); };
+    const seen = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        seen.disconnect();
+        run(0);
+      }
+    }, { threshold: 0.4 });
+    seen.observe(body.current!);
+    return () => { alive = false; clearTimeout(timer); seen.disconnect(); };
   }, []);
 
   const typingActive = !reduce && partial !== null && done < LINES.length;
-  const idleCursor = !reduce && partial === null && done >= LINES.length;
+  const idleCursor = !reduce && partial === null && (done === 0 || done >= LINES.length); // before the first command and after the last
 
   return (
-    <Window title="zsh — qinit" className={className} right={<span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 animate-tick-pulse rounded-full bg-amber" /> live</span>}>
-      <div className="min-h-[262px] px-5 py-4 font-mono text-[13px] leading-relaxed">
+    <Window title="zsh" className={className}>
+      <div ref={body} className="min-h-[328px] px-5 py-5 font-mono text-[13px] leading-[1.85] sm:text-sm sm:leading-[1.85]">
         {LINES.slice(0, done).map((line, idx) => <Row key={idx} line={line} />)}
         {typingActive && <Row line={LINES[done]} partial={partial!} cursor />}
         {idleCursor && <Row line={{ prompt: true, text: "" }} cursor />}

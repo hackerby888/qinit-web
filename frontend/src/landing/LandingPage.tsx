@@ -1,20 +1,15 @@
-import { CodeShowcase, Cta, Features, Footer, Hero, Nav, NetworkStrip, Path, Pillars } from "./sections";
-import { IdeShowcase } from "./IdeShowcase";
+import { CliSection, Features, Footer, Hero, IdeSection, Nav, Path } from "./sections";
 
 export default function LandingPage() {
   return (
-    <div className="relative min-h-screen">
-      <div className="bg-fx" />
+    <div className="min-h-screen">
       <Nav />
       <main>
         <Hero />
-        <Pillars />
-        <NetworkStrip />
+        <CliSection />
+        <IdeSection />
         <Features />
-        <IdeShowcase />
-        <CodeShowcase />
         <Path />
-        <Cta />
       </main>
       <Footer />
     </div>
