@@ -1,82 +1,58 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ---- theme tokens (RGB channels; flipped by the .dark class) ---- */
+/* ---- theme tokens (RGB channels; flipped by the .dark class) ----
+   One drawing, two prints: light is a whiteprint (violet lines on pale paper), dark is a blueprint. */
 :root {
   color-scheme: light;
-  --paper: 242 239 227; /* #F2EFE3 the landing page's warm paper */
-  --card: 255 255 255;  /* #FFFFFF surfaces */
-  --snow: 231 230 224;  /* #E7E6E0 hairline / hover wash */
-  --ink: 11 14 12;      /* #0B0E0C primary text + hairline source */
-  --slate: 106 110 104; /* #6A6E68 secondary */
-  --faint: 154 158 151; /* #9A9E97 tertiary */
-  --accent: 91 63 230;    /* #5B3FE6 deep violet: links, icons, signals (AA on paper) */
-  --grad-from: 91 63 230; /* brand gradient, violet end — large text and fills only */
-  --grad-to: 8 145 178;   /* #0891B2 cyan end, darkened to read on paper */
+  --paper: 244 244 250; /* #F4F4FA canvas */
+  --card: 255 255 255;  /* #FFFFFF sheets */
+  --snow: 232 231 243;  /* #E8E7F3 hover wash, inline code */
+  --ink: 27 20 64;      /* #1B1440 primary text + line source */
+  --slate: 90 85 120;   /* #5A5578 secondary */
+  --faint: 113 108 144; /* #716C90 tertiary */
+  --accent: 91 63 230;  /* #5B3FE6 brand violet: actions, links, leader lines */
+  --signal: 14 116 144; /* #0E7490 a call in progress, nothing else */
 }
 .dark {
   color-scheme: dark;
-  --paper: 11 14 12;    /* #0B0E0C graphite-green canvas */
-  --card: 22 28 24;     /* #161C18 cards */
-  --snow: 28 36 31;     /* #1C241F hover wash */
-  --ink: 232 234 230;   /* #E8EAE6 bone text */
-  --slate: 138 147 140; /* #8A938C mist */
-  --faint: 90 97 91;    /* #5A615B faint */
-  --accent: 167 139 250;   /* #A78BFA the CLI's accent */
-  --grad-from: 124 92 255; /* #7C5CFF the CLI's default gradient */
-  --grad-to: 34 211 238;   /* #22D3EE */
+  --paper: 18 16 48;     /* #121030 */
+  --card: 27 24 68;      /* #1B1844 */
+  --snow: 38 34 85;      /* #262255 */
+  --ink: 236 235 250;    /* #ECEBFA */
+  --slate: 169 165 208;  /* #A9A5D0 */
+  --faint: 137 131 184;  /* #8983B8 */
+  --accent: 167 139 250; /* #A78BFA the CLI's accent */
+  --signal: 34 211 238;  /* #22D3EE */
 }
 html { scroll-behavior: smooth; }
 body {
   @apply text-slate antialiased;
   background-color: rgb(var(--paper));
-  font-family: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Barlow", ui-sans-serif, system-ui, sans-serif;
 }
+/* JetBrains Mono joins "--" and "=>" into one glyph; a command has to read as it is typed */
+.font-mono { font-variant-ligatures: none; }
 ::selection { background: rgb(var(--accent) / 0.2); color: rgb(var(--ink)); }
 
-/* ---- fixed atmosphere: the brand gradient as two soft glows behind the hero, violet left, cyan right ---- */
-.bg-fx { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.bg-fx::before, .bg-fx::after {
-  content: ""; position: absolute; top: -380px; width: 880px; height: 720px; border-radius: 9999px; filter: blur(150px);
+@layer components {
+  /* line style carries meaning: solid is what you write, dashed is what qinit generates */
+  .sheet { @apply border-2 border-ink bg-card; }
+  .sheet-made { @apply border border-dashed border-accent bg-card; }
+
+  /* dark code surface: terminal, code blocks, the IDE window */
+  .screen { @apply border border-ink/20 bg-ink2; }
+
+  .btn-ghost, .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 border px-5 py-2.5 text-[15px] font-medium transition-colors;
+  }
+  .btn-ghost { @apply border-ink/30 text-ink hover:border-ink hover:bg-snow; }
+  .btn-primary { @apply border-accent bg-accent text-paper hover:border-ink hover:bg-ink; }
+
+  .link { @apply text-ink underline underline-offset-4 transition-colors hover:text-accent; }
 }
-.bg-fx::before { left: 50%; transform: translateX(-85%); background: radial-gradient(closest-side, rgb(var(--grad-from) / .14), transparent 70%); }
-.bg-fx::after { left: 50%; transform: translateX(-15%); background: radial-gradient(closest-side, rgb(var(--grad-to) / .10), transparent 70%); }
-.dark .bg-fx::before { background: radial-gradient(closest-side, rgb(var(--grad-from) / .22), transparent 70%); }
-.dark .bg-fx::after { background: radial-gradient(closest-side, rgb(var(--grad-to) / .14), transparent 70%); }
-
-/* the brand gradient (the qinit CLI's default theme) as a fill, and as text */
-.grad-bg { background-image: linear-gradient(90deg, rgb(var(--grad-from)), rgb(var(--grad-to))); }
-.grad-text {
-  background-image: linear-gradient(90deg, rgb(var(--grad-from)), rgb(var(--grad-to)));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-
-/* ---- light surfaces (class names preserved so both pages inherit) ---- */
-.glass { @apply rounded-2xl border border-ink/[.08] bg-card shadow-card; }
-.glass-hover { @apply transition duration-300 hover:border-ink/15 hover:shadow-glow; }
-
-/* dark "screen" surface for the terminal + code blocks (dark cards on a light page) */
-.screen { @apply rounded-2xl border border-white/10 bg-ink2 shadow-screen; }
-
-/* ---- outline button ---- */
-.btn-ghost {
-  @apply inline-flex items-center justify-center gap-2 rounded-full border border-ink/20 px-5 py-2.5 text-sm font-medium text-ink transition;
-}
-.btn-ghost:hover { @apply border-ink/40 bg-snow; }
-
-/* ---- solid button ---- */
-.btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-paper transition;
-}
-.btn-primary:hover { @apply bg-ink/85; }
-
-/* mono pill / eyebrow */
-.chip {
-  @apply inline-flex items-center gap-2 rounded-full border border-ink/10 bg-card px-3 py-1 font-mono text-xs text-slate shadow-card;
-}
-.eyebrow { @apply font-mono text-xs uppercase tracking-[0.22em] text-slate; }
 
 /* Placeholders are hints, not values: dim them against whatever colour the input itself uses, so a hint is
    never read as typed input. Monaco styles its own widgets, so leave those alone. */
@@ -92,19 +68,23 @@ textarea::placeholder {
 
 /* visible focus for keyboard users */
 :where(a, button, [tabindex]):focus-visible {
-  outline: 2px solid rgb(var(--accent)); outline-offset: 2px; border-radius: 8px;
+  outline: 2px solid rgb(var(--accent)); outline-offset: 2px;
 }
 
-/* ---- syntax highlight — the CLI's violet/cyan palette (renders on the dark screens) ---- */
-.hljs { color: #E8EAE6; background: transparent; }
-.hljs-comment, .hljs-quote { color: #6b7280; font-style: italic; }
+/* ---- syntax highlight: the CLI's violet/cyan palette, for the dark code surfaces ---- */
+.hljs { color: #ECEBFA; background: transparent; }
+.hljs-comment, .hljs-quote { color: #8580AD; font-style: italic; }
 .hljs-keyword, .hljs-literal, .hljs-built_in, .hljs-name, .hljs-selector-tag { color: #C4B5FD; }
 .hljs-string, .hljs-attr, .hljs-symbol, .hljs-bullet, .hljs-addition { color: #86EFAC; }
 .hljs-number { color: #FFB347; }
 .hljs-title, .hljs-title.function_, .hljs-section, .hljs-type { color: #67E8F9; }
 .hljs-variable, .hljs-template-variable, .hljs-params { color: #FCD34D; }
-.hljs-meta, .hljs-meta .hljs-keyword { color: #8A938C; }
-.hljs-punctuation, .hljs-operator { color: #8A938C; }
+.hljs-meta, .hljs-meta .hljs-keyword { color: #A09CC8; }
+.hljs-punctuation, .hljs-operator { color: #A09CC8; }
+
+/* the contract drawing's code follows the theme: keywords in the brand violet, the rest in ink */
+.drawing-code .hljs, .drawing-code [class*="hljs-"] { color: rgb(var(--ink)); }
+.drawing-code .hljs-keyword, .drawing-code .hljs-built_in { color: rgb(var(--accent)); }
 
 /* ---- respect reduced motion ---- */
 @media (prefers-reduced-motion: reduce) {

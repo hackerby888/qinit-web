@@ -9,7 +9,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0B0E0C" : "#F2EFE3");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#121030" : "#F4F4FA");
     try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch { /* ignore */ }
   }, [dark]);
 
@@ -19,7 +19,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={() => setDark((d) => !d)}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
       title={dark ? "Light mode" : "Dark mode"}
-      className={`grid h-9 w-9 place-items-center rounded-full border border-ink/15 text-slate transition hover:border-ink/30 hover:text-ink ${className}`}
+      className={`grid h-9 w-9 place-items-center border border-ink/30 text-ink transition-colors hover:border-ink hover:bg-snow ${className}`}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
         {dark ? (
