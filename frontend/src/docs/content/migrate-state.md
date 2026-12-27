@@ -119,6 +119,7 @@ The counter survived, and the new field holds the tick the migration ran at. `qi
 - **`OldStateData` must match the live state exactly.** `MIGRATE` runs when the live state is as large as `OldStateData`. If the layout changed and the sizes differ, the deploy is refused rather than run without your handler.
 - **One step at a time.** A contract has one `OldStateData`, so it can only describe the version directly before it. To go from v1 to v3, deploy v2 first, then v3.
 - **It runs once, unless the sizes match.** After a normal migration the live state has the new size, so the handler stays idle on later redeploys and can be deleted with the next change. If the old and new layouts happen to be the same size, `MIGRATE` runs again on every redeploy: remove it once it has done its job.
+- **Only sizes and types are compared, not names.** Swap two `uint64` fields and the redeploy goes through without a warning, with their values swapped too. Add new fields at the end, or write a `MIGRATE`.
 - **`qinit dev` applies the same check** on every save, so a layout change stops hot reload until the handler is there.
 - **Constants count.** If a constant sizes a state member (`Array<uint64, MAX_USERS>`), changing it changes the layout. Keep the old value under another name and use it in `OldStateData`.
 
@@ -223,5 +224,7 @@ The same `OldStateData` and `MIGRATE` go into Qubic Core with your contract upda
 ```cpp
 constexpr ContractStateChangeInfo contractStateChangeInfos[] = { { <contract_index>, MIGRATE, <epoch> } };
 ```
+
+Core applies the change only when the saved state's size differs from the new one. If your migration keeps the size, it runs on your local node but never on mainnet, so make sure the size changes.
 
 Core offers two simpler change types beside `MIGRATE`: `PADDING` zero-extends a state that only grew at the end, and `RESET` starts it over from zero. See [Ship to Qubic Core](/docs/core-integration) for how an update gets there.

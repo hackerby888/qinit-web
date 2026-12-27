@@ -78,11 +78,11 @@ Qinit has the schema whenever it has the contract: your project's build, or the 
 
 Two details for untyped values: write a repeat with a space or with `×` / `*` (`0 x8`, since `0x8` reads as hex), and keep asset names typed (`MYTOKasset`).
 
-Without a schema, for example calling an entry by number on a contract whose source Qinit cannot see, every value needs its type and `--out` names the output type:
+Without a schema, for example calling an entry by number on a contract whose source Qinit cannot see, every value needs its type and `--out` names the output type. `<slot>` is the number `qinit deploy` and `qinit ls` show:
 
 ```bash
-qinit call --proc 31 1 --in "0id, 25uint64"
-qinit call --fn 31 1 --in "0id" --out uint64
+qinit call --proc <slot> 1 --in "0id, 25uint64"
+qinit call --fn <slot> 1 --in "0id" --out uint64
 ```
 
 ## Padding
@@ -96,8 +96,8 @@ A struct is rarely the sum of its fields.
 
 Two rules, the same ones the contract's C++ follows:
 
-- Each field starts at a multiple of its own size. `uint8` at 0 leaves `uint64` starting at 8, not 1.
-- The struct is padded up to its widest field, so an array of them stays aligned.
+- Each field starts at a multiple of its alignment: its own size, up to 8 bytes. `uint8` at 0 leaves `uint64` starting at 8, not 1. `uint128`, `id` and `m256i` are larger but align to 8, so `{ uint64, id }` is 40 bytes.
+- The struct is padded up to its largest alignment, so an array of them stays aligned.
 
 Arrays pad their elements the same way, so `[2;{ uint8, uint64 }]` is 32 bytes.
 

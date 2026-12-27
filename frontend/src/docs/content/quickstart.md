@@ -76,7 +76,7 @@ qinit deploy
 ╰─────────────────────────────────────────────────────────────────────────────╯
 ```
 
-`deploy` builds the Wasm, picks a slot, uploads it, and verifies the live code hash.
+`deploy` builds the Wasm, picks a slot, uploads it, and verifies the live code hash. Your slot number and address may differ from the ones in these docs: both change when Core adds a system contract.
 
 ## 4. Call it
 

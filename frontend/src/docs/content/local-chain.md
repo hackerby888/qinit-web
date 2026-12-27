@@ -101,7 +101,7 @@ qinit call --fn Clock Now
 - `qinit tick` (or `qinit epoch`) shows the current tick, epoch, and ticks left in the epoch.
 - `tick advance <n>` runs `n` ticks right away. `tick advance-to-last` jumps to just before the epoch ends, so you can test end-of-epoch logic.
 - `epoch advance` finishes the current epoch, so `END_EPOCH` and then `BEGIN_EPOCH` run.
-- `tick rate 500` slows ticking to 500 ms per tick. `tick rate 100` makes it fast again.
+- `tick rate 100` speeds ticking up to one tick every 100 ms (simulator). The default is 1000.
 
 ## Node options
 
@@ -114,7 +114,8 @@ qinit node stop
 
 - `--tick-ms` sets the tick speed when the node starts (simulator).
 - `--fees off` turns off execution fees (simulator). By default each contract pays for its CPU time out of a fee reserve. A contract whose reserve runs out goes **dormant**: its procedures stop running, but its functions still answer.
-- `--restart` starts a fresh chain even if a node is already running. `--keep` keeps the existing chain data instead.
+- `--restart` starts a fresh chain even if a node is already running.
+- `--keep` keeps the existing chain data on a Core node. The simulator's chain lives in memory, so it always starts empty: carry a contract's state over with `qinit state --dump` and `qinit deploy --state`.
 
 ## System contracts
 

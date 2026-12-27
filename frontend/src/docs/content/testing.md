@@ -66,13 +66,15 @@ import { Counter, provider } from "./.qinit";
 let c: Counter;
 beforeAll(() => { c = new Counter(provider()); });
 
-test("Counter: starts at zero and increments", async () => {
-  expect((await c.Get()).value).toBe(0n);
-  const r = await c.Inc();
-  expect(r.confirmed).toBe(true);
-  expect(r.included).toBe(true);
-  expect((await c.Get()).value).toBe(1n);
-}, 60000);
+// every spec file shares one deployment, so assert on what this call changes, not on a fresh contract
+test("Counter: increments by one", async () => {
+  const before = (await c.Get()).value;
+  const r = await c.Inc();   // auto-confirms via the tx-status RPC (resolves once processed)
+  expect(r.confirmed).toBe(true);  // node gave an exact verdict (not a tick guess)
+  expect(r.included).toBe(true);   // the tx landed in its tick
+  expect(r.executed).toBe(true);   // the node's trace holds the dispatch: the body ran
+  expect((await c.Get()).value).toBe(before + 1n);
+}, 60000);                // procedures are tick-bound (confirm waits ~8 ticks); give them room
 ```
 
 ```bash

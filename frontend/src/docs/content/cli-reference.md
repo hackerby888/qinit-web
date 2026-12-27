@@ -25,7 +25,7 @@ Three flags work on every command:
 | `--json` | Print one JSON document instead of the terminal view. Only the commands marked **JSON** below produce one. |
 | `--plain` | Plain output: no gradients, tiles or animation. Qinit switches to it by itself when the output is not a terminal or `NO_COLOR` is set. Colors are dropped only when the output is not a terminal. |
 
-A JSON document is one line with `ok` and `error`, plus the command's own fields. `qinit info` and `qinit version` are the exception: they print only their own fields.
+A JSON document is one line with `ok` and `error`, plus the command's own fields.
 
 ```bash
 qinit call --fn Counter Get --json
