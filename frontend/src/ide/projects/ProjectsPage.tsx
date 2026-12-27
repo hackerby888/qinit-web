@@ -1,12 +1,12 @@
-// The projects home screen (gallery) shown at /ide. Lists the user's contract projects as neo-brutalist
-// cards — open, rename, duplicate, delete, export — plus create-new and import. Opening one routes to the
-// editor at /ide/p/:id. All storage goes through the async ProjectStore, so this UI is unchanged when a
-// cloud backend is added later.
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from "react";
+// The projects home screen shown at /ide. Lists the user's contract projects as a ruled index (open, rename,
+// duplicate, export, delete) plus create-new and import. Opening one routes to the editor at /ide/p/:id.
+// All storage goes through the async ProjectStore. The page is always dark, like the editor and the modals.
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Copy, Download, Pencil, Plus, Trash2, type LucideIcon } from "lucide-react";
 import { color, font } from "../../ui/tokens";
 import { useEscape } from "../../ui/use-escape";
-import { QMark, KEYFRAMES } from "../../ui/primitives";
+import { SiteHeader } from "../../ui/site";
 import { Card, ConfirmModal, NeoBtn } from "../../ui/modals";
 import { SplashScreen, type SplashStep } from "../../ui/Splash";
 import { isIdeModuleLoaded, loadIdeModule } from "../load";
@@ -41,18 +41,6 @@ function rel(ms: number): string {
   }
   return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
-
-const inlineInput: CSSProperties = {
-  flex: 1,
-  minWidth: 0,
-  background: color.void,
-  border: `1px solid ${color.accentDeep}`,
-  color: color.textLight,
-  fontFamily: font.mono,
-  fontSize: 13,
-  padding: "4px 7px",
-  outline: "none",
-};
 
 export default function Projects() {
   const navigate = useNavigate();
@@ -305,10 +293,12 @@ export default function Projects() {
     }
   };
 
+  const count = metas ? `${metas.length} ${metas.length === 1 ? "project" : "projects"}` : "Loading projects";
+  const whereStored = me ? "synced to your account" : BACKEND_ENABLED ? "local, sign in to sync" : "stored in this browser";
+
   return (
-    <div style={{ minHeight: "100vh", background: color.void, color: color.textLight, fontFamily: font.body }}>
-      <style dangerouslySetInnerHTML={{ __html: KEYFRAMES }} />
-      <style dangerouslySetInnerHTML={{ __html: `::-webkit-scrollbar{width:11px;height:11px}::-webkit-scrollbar-track{background:${color.void}}::-webkit-scrollbar-thumb{background:${color.hair2};border:3px solid ${color.void}}::-webkit-scrollbar-thumb:hover{background:${color.accent}}::-webkit-scrollbar-corner{background:${color.void}}*{scrollbar-width:thin;scrollbar-color:${color.hair2} ${color.void}}` }} />
+    <div className="dark min-h-screen bg-paper text-slate">
+      <style dangerouslySetInnerHTML={{ __html: `*{scrollbar-width:thin;scrollbar-color:${color.hair2} #121030}` }} />
       <Toasts />
       {confirm && <ConfirmModal message={confirm.message} onYes={() => { setConfirm(null); confirm.onYes(); }} onCancel={() => setConfirm(null)} />}
       <OfflineBanner />
@@ -325,99 +315,130 @@ export default function Projects() {
         />
       )}
 
-      <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "0 22px", height: 54, borderBottom: `3px solid ${color.ink}`, background: color.panelDeep }}>
-        <Link to="/" style={{ display: "flex", alignItems: "center", gap: 9, textDecoration: "none" }}>
-          <QMark size={22} />
-          <span style={{ fontFamily: font.display, fontSize: 19, color: color.textLightHi }}>qinit <span style={{ color: color.accent }}>ide</span></span>
-        </Link>
-        <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 10 }}>
-          <input ref={fileRef} type="file" accept=".json,application/json" onChange={onImport} style={{ display: "none" }} />
-          <NeoBtn onClick={() => fileRef.current?.click()} title="Import a .qinit.json project">⤒ import</NeoBtn>
-          {me ? (
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              {me.avatar && <img src={me.avatar} alt="" referrerPolicy="no-referrer" style={{ width: 22, height: 22, borderRadius: "50%", flex: "none" }} />}
-              <span style={{ fontFamily: font.mono, fontSize: 12, color: color.textLight, maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={me.email ?? me.name}>{me.name}</span>
-              <NeoBtn onClick={signOut} title="Sign out">sign out</NeoBtn>
-            </div>
-          ) : BACKEND_ENABLED ? (
-            <NeoBtn onClick={() => setLoginOpen(true)} active title="Sign in to sync your projects">sign in</NeoBtn>
-          ) : null}
-          <Link to="/docs" style={{ fontFamily: font.mono, fontSize: 12, color: color.textMutedDk, textDecoration: "none", marginLeft: 4 }}>Docs</Link>
-        </div>
-      </div>
+      <SiteHeader section="ide">
+        <Link to="/docs" className="mr-2 font-medium transition-colors hover:text-ink">Docs</Link>
+        <input ref={fileRef} type="file" accept=".json,application/json" onChange={onImport} className="hidden" />
+        <button type="button" onClick={() => fileRef.current?.click()} title="Import a .qinit.json project" className="btn-ghost px-4 py-1.5">Import</button>
+        {me ? (
+          <>
+            {me.avatar && <img src={me.avatar} alt="" referrerPolicy="no-referrer" className="h-6 w-6 rounded-full" />}
+            <span className="hidden max-w-[140px] truncate text-ink sm:inline" title={me.email ?? me.name}>{me.name}</span>
+            <button type="button" onClick={signOut} className="btn-ghost px-4 py-1.5">Sign out</button>
+          </>
+        ) : BACKEND_ENABLED ? (
+          <button type="button" onClick={() => setLoginOpen(true)} title="Sign in to sync your projects" className="btn-primary px-4 py-1.5">Sign in</button>
+        ) : null}
+      </SiteHeader>
 
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "34px 22px 60px" }}>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 22 }}>
-          <span style={{ width: 12, height: 12, background: color.accent }} />
-          <h1 style={{ fontFamily: font.display, fontSize: 30, color: color.textLightHi, margin: 0 }}>Projects</h1>
-          <span style={{ fontFamily: font.mono, fontSize: 12, color: color.textGhostDk }}>{metas ? `${metas.length} ${me ? "· synced to your account" : BACKEND_ENABLED ? "local · sign in to sync" : "· stored in this browser"}` : "…"}</span>
+      <main className="mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 lg:pt-14">
+        <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h1 className="font-display text-5xl font-semibold leading-none text-ink">Projects</h1>
+          <span>{metas ? `${count}, ${whereStored}` : count}</span>
         </div>
 
-        {authErr && (
-          <div style={{ marginBottom: 18, padding: "8px 12px", border: `1px solid #f85149`, background: "#f8514914", fontFamily: font.mono, fontSize: 12, color: "#f85149" }}>
-            sign-in failed: {authErr}
-          </div>
-        )}
+        {authErr && <div role="alert" className="mb-5 border border-[#f85149] px-4 py-2.5 text-[#ff8a84]">Sign-in failed: {authErr}</div>}
 
         {loadErr && (
-          <div style={{ marginBottom: 18, padding: "8px 12px", border: `1px solid #f85149`, background: "#f8514914", fontFamily: font.mono, fontSize: 12, color: "#f85149", display: "flex", alignItems: "center", gap: 12 }}>
-            <span style={{ flex: 1 }}>couldn't load your projects: {loadErr}</span>
-            <NeoBtn onClick={() => void reload()} accent="#f85149" title="Try again">retry</NeoBtn>
+          <div role="alert" className="mb-5 flex items-center gap-4 border border-[#f85149] px-4 py-2.5 text-[#ff8a84]">
+            <span className="flex-1">Couldn't load your projects: {loadErr}</span>
+            <button type="button" onClick={() => void reload()} className="btn-ghost px-4 py-1.5">Try again</button>
           </div>
         )}
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 20 }}>
-          <NewProjectCard onStandard={() => void create("standard")} onDev={() => void create("dev")} />
+        <NewProjectRow onStandard={() => void create("standard")} onDev={() => void create("dev")} />
 
-          {(metas ?? []).map((m) => (
-            <Card key={m.id} faceStyle={{ minHeight: 150 }}>
-              <div style={{ padding: 14, minHeight: 150, display: "flex", flexDirection: "column", gap: 8 }}>
-                {renaming === m.id ? (
-                  <input
-                    autoFocus
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    onBlur={() => commitRename(m.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        void commitRename(m.id);
-                      }
-                      if (e.key === "Escape") {
-                        setRenaming(null);
-                      }
-                    }}
-                    style={inlineInput}
-                  />
-                ) : (
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span style={{ width: 9, height: 9, flex: "none", background: color.accent }} />
-                    <span onDoubleClick={() => startRename(m)} style={{ fontFamily: font.display, fontSize: 16, color: color.textLightHi, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.name}</span>
+        {metas && metas.length > 0 && (
+          <div className="sheet mt-5">
+            <div aria-hidden="true" className={`hidden gap-x-5 border-b border-ink/20 px-5 py-2.5 text-[15px] md:grid ${PROJECT_COLUMNS}`}>
+              <span>Name</span>
+              <span>Files</span>
+              <span>Last edited</span>
+            </div>
+            <ul className="divide-y divide-ink/20">
+              {metas.map((m) => (
+                <li key={m.id} className={`grid gap-x-5 gap-y-3 px-5 py-3.5 md:items-center ${PROJECT_COLUMNS}`}>
+                  {renaming === m.id ? (
+                    <input
+                      autoFocus
+                      aria-label="Project name"
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      onBlur={() => commitRename(m.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          void commitRename(m.id);
+                        }
+                        if (e.key === "Escape") {
+                          setRenaming(null);
+                        }
+                      }}
+                      className="-ml-2 min-w-0 border border-accent bg-paper px-2 py-0.5 font-display text-xl font-semibold text-ink outline-none"
+                    />
+                  ) : (
+                    <span onDoubleClick={() => startRename(m)} title={m.name} className="truncate font-display text-xl font-semibold text-ink">{m.name}</span>
+                  )}
+                  <span className="hidden tabular-nums md:block">{m.fileCount}</span>
+                  <span className="hidden md:block">{rel(m.updatedAt)}</span>
+                  <span className="-mt-2 text-[15px] md:hidden">{m.fileCount} {m.fileCount === 1 ? "file" : "files"}, edited {rel(m.updatedAt)}</span>
+                  <div className="flex items-center gap-1.5 md:justify-end">
+                    <button type="button" onClick={() => void open(m.id)} title="Open in the editor" className="btn-ghost mr-1.5 px-5 py-1.5">Open</button>
+                    <IconButton icon={Pencil} label="Rename" onClick={() => startRename(m)} />
+                    <IconButton icon={Copy} label="Duplicate" onClick={() => void duplicate(m.id)} />
+                    <IconButton icon={Download} label="Export to .json" onClick={() => void exportOne(m.id)} />
+                    <IconButton icon={Trash2} label="Delete" danger onClick={() => del(m.id, m.name)} />
                   </div>
-                )}
-
-                <div style={{ fontFamily: font.mono, fontSize: 11, color: color.textGhostDk }}>
-                  {m.fileCount} file{m.fileCount === 1 ? "" : "s"} · {rel(m.updatedAt)}
-                </div>
-
-                <div style={{ flex: 1 }} />
-
-                <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                  <NeoBtn onClick={() => void open(m.id)} active title="Open in the editor">▶ open</NeoBtn>
-                  <NeoBtn onClick={() => startRename(m)} title="Rename">✎</NeoBtn>
-                  <NeoBtn onClick={() => void duplicate(m.id)} title="Duplicate">⧉</NeoBtn>
-                  <NeoBtn onClick={() => void exportOne(m.id)} title="Export to .json">⤓</NeoBtn>
-                  <NeoBtn onClick={() => void del(m.id, m.name)} title="Delete" accent="#f85149">✕</NeoBtn>
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {metas && metas.length === 0 && (
-          <div style={{ fontFamily: font.mono, fontSize: 13, color: color.textGhostDk, marginTop: 24 }}>
-            No projects yet — hit <span style={{ color: color.accent }}>New project</span> to start, or <span style={{ color: color.accent }}>import</span> a .qinit.json.
-          </div>
+          <p className="mt-6 text-lg">No projects yet. Start with <span className="text-ink">New project</span>, or <span className="text-ink">Import</span> a .qinit.json file.</p>
         )}
+      </main>
+    </div>
+  );
+}
+
+const PROJECT_COLUMNS = "md:grid-cols-[minmax(0,1fr)_90px_130px_260px]";
+
+function IconButton({ icon: Icon, label, danger, onClick }: { icon: LucideIcon; label: string; danger?: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={label}
+      aria-label={label}
+      className={`grid h-9 w-9 place-items-center border border-transparent transition-colors ${danger ? "hover:border-[#f85149] hover:text-[#ff8a84]" : "hover:border-ink/40 hover:text-ink"}`}
+    >
+      <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} />
+    </button>
+  );
+}
+
+// The row that starts a project; dashed, because qinit writes the files. The main face creates the standard
+// project (Counter + TS test); the "dev" region at its right end seeds the full example playground.
+function NewProjectRow({ onStandard, onDev }: { onStandard: () => void; onDev: () => void }) {
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={onStandard}
+        title="New project — Counter contract + TS test"
+        className="sheet-made flex w-full items-center gap-4 px-5 py-5 text-left transition-colors hover:bg-snow"
+      >
+        <Plus className="h-6 w-6 shrink-0 text-accent" strokeWidth={1.7} />
+        <span className="font-display text-xl font-semibold text-ink">New project</span>
+        <span className="hidden sm:inline">Counter contract and a TypeScript test</span>
+      </button>
+      {/* hidden until its corner is hovered: opacity keeps it hoverable and clickable */}
+      <div
+        onClick={onDev}
+        title="Dev playground — seed every example contract (Adder, Bank, Token, Proxy, Shares, Equity…)"
+        className="absolute bottom-1.5 right-1.5 cursor-pointer bg-accent px-3 py-1 text-[15px] font-medium text-paper opacity-0 transition-opacity hover:opacity-100"
+      >
+        dev
       </div>
     </div>
   );
@@ -456,49 +477,6 @@ function LoginModal({ onClose }: { onClose: () => void }) {
             </div>
           </div>
         </Card>
-      </div>
-    </div>
-  );
-}
-
-// The "New project" tile. The main face creates the standard project (Counter + TS test); the
-// bottom-right "dev" region — highlighted on hover so it's discoverable — seeds the full example playground.
-function NewProjectCard({ onStandard, onDev }: { onStandard: () => void; onDev: () => void }) {
-  const [devHover, setDevHover] = useState(false);
-  return (
-    <div style={{ position: "relative" }}>
-      <button onClick={onStandard} title="New project — Counter contract + TS test" style={{ all: "unset", cursor: "pointer", display: "block", width: "100%" }}>
-        <Card frame={color.accentDeep} shadow={5} faceStyle={{ minHeight: 150 }}>
-          <div style={{ padding: 16, minHeight: 150, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10 }}>
-            <span style={{ fontFamily: font.display, fontSize: 40, color: color.accent, lineHeight: 1 }}>+</span>
-            <span style={{ fontFamily: font.display, fontSize: 15, color: color.textLightHi }}>New project</span>
-            <span style={{ fontFamily: font.mono, fontSize: 11, color: color.textGhostDk }}>Counter · TS test</span>
-          </div>
-        </Card>
-      </button>
-      <div
-        onClick={(e) => { e.stopPropagation(); onDev(); }}
-        onMouseEnter={() => setDevHover(true)}
-        onMouseLeave={() => setDevHover(false)}
-        title="Dev playground — seed every example contract (Adder, Bank, Token, Proxy, Shares, Equity…)"
-        style={{
-          // Hidden by default (not exposed) — only appears when the bottom-right corner is hovered. opacity:0
-          // keeps it in layout, so the corner stays hoverable + clickable without ever showing unprompted.
-          position: "absolute",
-          right: 6,
-          bottom: 6,
-          cursor: "pointer",
-          fontFamily: font.mono,
-          fontSize: 10.5,
-          padding: "3px 9px",
-          color: color.void,
-          background: color.action,
-          border: `1px solid ${color.action}`,
-          opacity: devHover ? 1 : 0,
-          transition: "opacity .12s",
-        }}
-      >
-        dev ▸
       </div>
     </div>
   );
