@@ -74,6 +74,17 @@ describe("state.mut()/get(). fields", () => {
   });
 });
 
+describe("a receiver inside an open paren", () => {
+  test("an if condition resolves like a bare statement", () => {
+    expect(labels("PUBLIC_PROCEDURE(Move)", "if (state.get().")).toEqual(labels("PUBLIC_PROCEDURE(Move)", "state.get()."));
+    expect(labels("PUBLIC_PROCEDURE(Move)", "if (state.get().")).toContain("counter");
+  });
+
+  test("a later call argument resolves on its own", () => {
+    expect(labels("PUBLIC_PROCEDURE(Move)", "qpi.transfer(input.to, input.")).toEqual(["amount", "to"]);
+  });
+});
+
 describe("input / output gating", () => {
   test("input. resolves in a user procedure", () => {
     expect(labels("PUBLIC_PROCEDURE(Move)", "input.")).toEqual(["amount", "to"]);

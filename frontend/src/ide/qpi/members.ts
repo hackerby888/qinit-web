@@ -496,6 +496,17 @@ function parseSegments(source: string): AccessSegment[] | null {
 // Parse the receiver to the left of the final completion dot. Calls are kept as segments so container
 // accessors such as `items.get(0).` can carry their template return type into the next lookup.
 function memberChainAt(line: string): MemberChain | null {
+  // The cursor may sit inside an open `if (` or call: the receiver is only what follows the last unclosed paren.
+  const unclosed: number[] = [];
+  for (let index = 0; index < line.length; index++) {
+    if (line[index] === "(") {
+      unclosed.push(index);
+    } else if (line[index] === ")") {
+      unclosed.pop();
+    }
+  }
+  line = line.slice((unclosed.at(-1) ?? -1) + 1);
+
   let depth = 0;
   let finalDot = -1;
   for (let index = 0; index < line.length; index++) {
