@@ -2,10 +2,10 @@
 title: Editor setup
 group: Getting Started
 order: 3
-description: Install the Qubic QPI extension for completion, live QPI rule checks and quick fixes while you write a contract.
+description: Install the Qubic QPI extension for auto-completion, IntelliSense, live QPI rule checks and quick fixes while you write a Qubic smart contract.
 ---
 
-The **Qubic QPI** extension checks your contract as you type, before you build. It is optional: every `qinit` command works without it.
+The **Qubic QPI** extension brings IntelliSense for Qubic smart contracts to your editor: auto-completion, parameter hints, hover and go to definition. It also checks your contract against QPI rules as you type and offers quick fixes. It is optional: every `qinit` command works without it.
 
 ## Install
 
@@ -58,7 +58,7 @@ PUBLIC_PROCEDURE_WITH_LOCALS(Inc)
 ## Good to know
 
 - It works in any folder with a contract header. Qinit and a running node are not required.
-- It creates `.clangd`, `compile_commands.json` and `.vscode/settings.json` in your project. The settings turn off the Microsoft C/C++ IntelliSense for that folder, so you don't get two sets of errors. Your own `.clangd`, `compile_commands.json` and existing C/C++ settings are kept.
+- It creates `.clangd`, `compile_commands.json` and `.vscode/settings.json` in your project. The settings turn off Microsoft's C/C++ engine for that folder, so you don't get two sets of errors. Your own `.clangd`, `compile_commands.json` and existing C/C++ settings are kept.
 - `compile_commands.json` holds paths from your machine, so keep it out of git. A project from `qinit new` already ignores it.
 - To see every clangd suggestion, set `qpi.completionFilter` to `off`.
 - Building, testing and deploying stay in the CLI: `qinit build`, `qinit test`, `qinit deploy`.
