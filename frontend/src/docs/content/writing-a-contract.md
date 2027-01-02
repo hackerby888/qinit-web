@@ -71,7 +71,7 @@ The project root also has `qinit.json`, so commands need no repeated flags:
 - `INITIALIZE` sets state on the first deployment.
 - The empty `Counter2` struct is part of the Core contract shape; keep it in the file.
 
-Use QPI fixed-width types and containers: `uint64`, `sint32`, `id`, `bit`, `Array`, `HashMap`, and friends.
+Use QPI fixed-width types and containers: `uint64`, `sint32`, `id`, `bit`, `Array`, `HashMap`, and friends. The [editor extension](/docs/editor-setup) warns about code QPI does not allow as you type.
 
 ## Start from another template
 

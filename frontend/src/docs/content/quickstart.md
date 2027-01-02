@@ -25,6 +25,8 @@ next: cd counter && qinit node run && qinit dev
 
 The contract, both test files, and the project config are there from the start.
 
+Using VS Code, Cursor, Windsurf or VSCodium? [Set up your editor](/docs/editor-setup) for completion and live QPI checks.
+
 ## 2. Start the local node
 
 ```bash

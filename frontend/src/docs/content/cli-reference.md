@@ -1073,7 +1073,7 @@ See [Control the local chain](/docs/local-chain).
 
 ### qinit ext install
 
-Installs the Qinit extension into your editor. **JSON.**
+Installs the Qubic QPI extension into your editor. See [Editor setup](/docs/editor-setup). **JSON.**
 
 ```bash
 qinit ext install [--vsix <path>] [--editor <cmd>]

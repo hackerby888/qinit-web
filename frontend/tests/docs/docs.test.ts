@@ -47,7 +47,7 @@ test("developer docs are internally consistent", () => {
     })
     .filter((doc) => doc !== null);
 
-  expect(docs).toHaveLength(24);
+  expect(docs).toHaveLength(25);
 
   const slugs = new Set<string>();
   const positions = new Set<string>();
