@@ -1,17 +1,17 @@
-// Robustness against reality + drift detection. Two tiers, both gated on the core-lite snapshot being
-// present (skipped cleanly otherwise — e.g. a CI box without `qinit up`):
-//   1. the parser survives every real system contract (Qx, Quottery, Qearn, …);
-//   2. our hand-written qpi tables (CONTAINERS / QPI_API) don't drift from what qpi.h actually declares.
+// Robustness against reality + drift detection. Two tiers:
+//   1. the parser survives every real system contract (Qx, Quottery, Qearn, …) — needs a core-lite checkout,
+//      skipped cleanly without one (e.g. a CI box without `qinit up`);
+//   2. our hand-written qpi tables (CONTAINERS / QPI_API) don't drift from the qpi.h the browser compiler
+//      carries, so it runs everywhere, CI included.
 import { test, expect, describe } from "bun:test";
-import { join } from "node:path";
-import { loadQpiHeader } from "@qinit/compiler";
+import { qpiSnapshot } from "@qinit/compiler/browser";
 import { collectStructs, enclosingEntry, maskComments, QPI_API, CONTAINERS } from "../../../src/ide/qpi/members";
 import { scanContext } from "../../../src/ide/qpi/contextlint";
 import { coreContractsDir, listContracts, readFile } from "./test-helpers";
 
 const DIR = coreContractsDir();
 // Mask comments/strings so a brace inside one can't throw off the class-body brace matching below.
-const QPI = DIR ? maskComments(loadQpiHeader(join(DIR, "..", ".."))) : "";
+const QPI = maskComments(qpiSnapshot);
 
 const ENTRY = /\b((?:PUBLIC|PRIVATE)_(?:FUNCTION|PROCEDURE)(?:_WITH_LOCALS)?)\s*\(\s*(\w+)\s*\)/g;
 
@@ -125,7 +125,7 @@ describe("corpus: parser survives the real system contracts", () => {
 });
 
 describe("drift: our qpi tables match qpi.h", () => {
-  test.skipIf(!DIR)("every CONTAINERS method exists on its container in qpi.h", () => {
+  test("every CONTAINERS method exists on its container in qpi.h", () => {
     const drift: string[] = [];
     for (const kind of Object.keys(CONTAINERS)) {
       const body = classBody(QPI, kind);
@@ -140,7 +140,7 @@ describe("drift: our qpi tables match qpi.h", () => {
     expect(drift).toEqual([]);
   });
 
-  test.skipIf(!DIR)("every method qpi.h declares on a container is in CONTAINERS", () => {
+  test("every method qpi.h declares on a container is in CONTAINERS", () => {
     const unlisted: string[] = [];
     for (const kind of Object.keys(CONTAINERS)) {
       const listed = new Set(CONTAINERS[kind].map((m) => m.label));
@@ -155,7 +155,7 @@ describe("drift: our qpi tables match qpi.h", () => {
     expect(unlisted).toEqual([]);
   });
 
-  test.skipIf(!DIR)("every qpi.* method exists in the right context (function vs procedure)", () => {
+  test("every qpi.* method exists in the right context (function vs procedure)", () => {
     const base = methodNames(classBody(QPI, "QpiContext")!);
     const fn = methodNames(classBody(QPI, "QpiContextFunctionCall")!);
     const proc = methodNames(classBody(QPI, "QpiContextProcedureCall")!);
@@ -181,7 +181,7 @@ describe("drift: our qpi tables match qpi.h", () => {
     expect(misclassified).toEqual([]);
   });
 
-  test.skipIf(!DIR)("every qpi.* method qpi.h declares is in QPI_API", () => {
+  test("every qpi.* method qpi.h declares is in QPI_API", () => {
     const fn = methodNames(classBody(QPI, "QpiContextFunctionCall")!);
     const proc = methodNames(classBody(QPI, "QpiContextProcedureCall")!);
     const listed = new Set(QPI_API.map((m) => m.label));
