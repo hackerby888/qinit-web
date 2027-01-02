@@ -1079,9 +1079,11 @@ Installs the Qubic QPI extension into your editor. See [Editor setup](/docs/edit
 qinit ext install [--vsix <path>] [--editor <cmd>]
 ```
 
+With more than one supported editor installed, `ext install` opens a picker. In a script, or with `--json`, it takes the first one found.
+
 | Flag | What it does |
 |---|---|
-| `--editor <cmd>` | The editor command: `code`, `cursor`, `windsurf` or `codium`. Default: the first of these that is installed. |
+| `--editor <cmd>` | The editor command: `code`, `cursor`, `windsurf` or `codium`. Skips the picker. |
 | `--vsix <path>` | Install this extension package instead of the latest published build. |
 
 ### qinit runtime

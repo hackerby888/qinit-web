@@ -17,7 +17,7 @@ In Cursor, Windsurf or VSCodium, or from any terminal:
 qinit ext install
 ```
 
-It picks the first editor it finds. Choose another with [`--editor`](/docs/cli-reference#qinit-ext-install).
+With more than one of these editors installed, it asks which one to use. Name it up front with [`--editor`](/docs/cli-reference#qinit-ext-install).
 
 The clangd extension is installed with it and may ask once to download clangd. Accept: completion and hover need it.
 
