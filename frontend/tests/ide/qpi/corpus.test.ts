@@ -140,6 +140,21 @@ describe("drift: our qpi tables match qpi.h", () => {
     expect(drift).toEqual([]);
   });
 
+  test.skipIf(!DIR)("every method qpi.h declares on a container is in CONTAINERS", () => {
+    const unlisted: string[] = [];
+    for (const kind of Object.keys(CONTAINERS)) {
+      const listed = new Set(CONTAINERS[kind].map((m) => m.label));
+      for (const name of methodNames(classBody(QPI, kind)!)) {
+        // static_assert is the capacity check in the class body, not a method.
+        if (name !== "static_assert" && !listed.has(name)) {
+          unlisted.push(`${kind}.${name}`);
+        }
+      }
+    }
+
+    expect(unlisted).toEqual([]);
+  });
+
   test.skipIf(!DIR)("every qpi.* method exists in the right context (function vs procedure)", () => {
     const base = methodNames(classBody(QPI, "QpiContext")!);
     const fn = methodNames(classBody(QPI, "QpiContextFunctionCall")!);
