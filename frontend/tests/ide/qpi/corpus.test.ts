@@ -36,22 +36,31 @@ function classBody(src: string, name: string): string | null {
   return null;
 }
 
-// Method names declared directly in a class body. Strip nested `{…}` (method bodies / nested types) first
-// so we see signatures, not the names called inside them.
+// Method names declared directly in a class body. Strip nested `{…}` (method bodies / nested types) and
+// parameter lists first so we see the declared names, not the names called inside them or in a default argument.
 function methodNames(body: string): Set<string> {
   let flat = "";
   let depth = 0;
+  let parens = 0;
   for (const c of body) {
     if (c === "{") {
       depth++;
     } else if (c === "}") {
       depth--;
     } else if (depth === 0) {
-      flat += c;
+      if (c === ")") {
+        parens--;
+      }
+      if (parens === 0) {
+        flat += c;
+      }
+      if (c === "(") {
+        parens++;
+      }
     }
   }
   const names = new Set<string>();
-  for (const m of flat.matchAll(/\b([a-z]\w*)\s*\(/g)) {
+  for (const m of flat.matchAll(/\b([a-z]\w*|K12)\s*\(/g)) {
     names.add(m[1]);
   }
   return names;
@@ -155,5 +164,15 @@ describe("drift: our qpi tables match qpi.h", () => {
 
     expect(missing).toEqual([]);
     expect(misclassified).toEqual([]);
+  });
+
+  test.skipIf(!DIR)("every qpi.* method qpi.h declares is in QPI_API", () => {
+    const fn = methodNames(classBody(QPI, "QpiContextFunctionCall")!);
+    const proc = methodNames(classBody(QPI, "QpiContextProcedureCall")!);
+    const listed = new Set(QPI_API.map((m) => m.label));
+    // `operator` is the qpi(proposalVoting) accessor, not a qpi.* method.
+    const unlisted = [...fn, ...proc].filter((name) => name !== "operator" && !listed.has(name));
+
+    expect(unlisted).toEqual([]);
   });
 });

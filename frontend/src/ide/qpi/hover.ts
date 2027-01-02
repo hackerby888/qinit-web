@@ -27,8 +27,7 @@ const CONTAINER_FORM: Record<string, string> = {
 
 // "transfer(destination, amount)" from a method's `${n:name}` insert snippet.
 function sigLabel(m: Method): string {
-  const names = [...m.insert.matchAll(/\$\{\d+:([^}]*)\}/g)].map((x) => x[1]);
-  return `${m.label}(${names.join(", ")})`;
+  return m.insert.replace(/\$\{\d+:([^}]*)\}/g, "$1");
 }
 
 function hover(title: string, body?: string): Monaco.languages.Hover {
