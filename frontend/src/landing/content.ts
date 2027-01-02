@@ -54,6 +54,7 @@ export const FEATURES: { title: string; body: string }[] = [
   { title: "Two compilers, one source", body: "A built-in compiler for instant builds, and Clang to cross-check before you ship. Same C++ header." },
   { title: "In-process engine", body: "A Qubic node simulator inside the same binary. Nothing to download, nothing to configure." },
   { title: "Hot reload", body: "qinit dev redeploys on every save and keeps the state." },
+  { title: "Editor extension", body: "Qubic QPI for VS Code, Cursor, Windsurf and VSCodium: completion, live QPI checks and quick fixes as you type. qinit ext install sets it up." },
   { title: "Inter-contract calls", body: "Call QX, QUTIL, or your own contracts through the upstream QPI macros." },
   { title: "Ticks, epochs, oracles", body: "Qubic contracts run code on every tick and epoch and can ask oracles for real-world data. Skip time and answer oracle queries on your own node." },
 ];
