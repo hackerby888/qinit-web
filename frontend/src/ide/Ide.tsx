@@ -392,6 +392,7 @@ export default function Ide({ collab: initialCollab }: { collab?: CollabCtx } = 
   const filesRef = useRef<{ name: string; source: string }[]>([]); // live workspace files, for resolving callees off the render path
   const autoSeqRef = useRef(0);
   const autoSentRef = useRef<string>("");   // last file + source we POSTed — dedupe undo/redo/whitespace churn
+  const checkedFileRef = useRef("");         // file the background compile last ran for — a newly opened one is checked at once
   const autoBusyRef = useRef(false);        // single in-flight
   const autoDirtyRef = useRef(false);       // an edit landed mid-compile -> trailing re-run
   const warmRef = useRef<{ source: string; name: string; res: CompileResult } | null>(null); // warm deploy artifact
@@ -1989,11 +1990,14 @@ export default function Ide({ collab: initialCollab }: { collab?: CollabCtx } = 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reads only refs; intentionally stable
   }, []);
 
-  // Debounce: re-arm on each edit / file switch, fire the background compile after an idle pause.
+  // Debounce: re-arm on each edit, fire the background compile after an idle pause.
+  // A file that just opened has no typing pause to wait for, so it is checked at once.
   useEffect(() => {
+    const opened = checkedFileRef.current !== activeNameRef.current;
     const t = setTimeout(() => {
+      checkedFileRef.current = activeNameRef.current;
       void runAutoCompile();
-    }, 800);
+    }, opened ? 0 : 800);
     return () => clearTimeout(t);
   }, [source, contractName, runAutoCompile]);
 
