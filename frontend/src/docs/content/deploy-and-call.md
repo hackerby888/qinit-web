@@ -57,6 +57,8 @@ qinit call --fn Counter Get
 - Procedures are signed transactions. Qinit waits and reports `processed`, `dropped`, or `unconfirmed`.
 - `--amount <n>` transfers QUs with a procedure.
 
+`processed` means the procedure ran, not that the contract accepted the request: a contract that refunds the payment and returns still ends as `processed`. When a procedure returns a value, the result has an `out` row with it, so a contract can report a refusal there.
+
 Pass input with `--in`, one value per field, in the order the contract declares them. Each value is written with its QPI type. This sets a balance on the `hashmap` template (`Set_input { id who; uint64 amount; }`):
 
 ```bash

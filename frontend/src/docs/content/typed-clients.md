@@ -58,6 +58,8 @@ console.log(value); // bigint
 
 Functions are read-only. Procedures are signed transactions and wait for confirmation by default. A transaction ID only proves broadcast, so check `confirmed` and `included` before treating a write as final.
 
+`included` means the procedure ran, not that the contract accepted the request. To read what a procedure returned, create the client with `trace: true`; the result then carries `output`, and `trap` when the procedure failed. This reads the node's debug trace, so it works on a local test node only.
+
 The local test node can provide a funded development seed. For another node, pass a funded seed explicitly and never commit or log it. Use `{ confirm: false }` only when your application handles confirmation itself.
 
 ## Slot matters
